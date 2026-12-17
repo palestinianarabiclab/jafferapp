@@ -84,7 +84,7 @@ function getConfig_() {
     primaryCalendarId: getScriptProperty_(props, 'PRIMARY_CALENDAR_ID', 'primary'),
     preplyCalendarId: normalizeCalendarId_(preplyRaw),
     additionalCalendarIds: parseCalendarIds_(additionalRaw),
-    defaultTimeZone: getScriptProperty_(props, 'DEFAULT_TIMEZONE', '') || Session.getScriptTimeZone() || 'Africa/Cairo',
+    defaultTimeZone: getScriptProperty_(props, 'DEFAULT_TIMEZONE', '') || Session.getScriptTimeZone() || 'UTC',
     notificationEmail: notificationEmail,
     siteUrl: getScriptProperty_(props, 'SITE_URL', 'https://jafferbooking.vercel.app/'),
     teacherName: getScriptProperty_(props, 'TEACHER_NAME', 'Jaffer'),

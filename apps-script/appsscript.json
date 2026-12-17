@@ -1,5 +1,5 @@
 {
-  "timeZone": "Africa/Cairo",
+  "timeZone": "UTC",
   "dependencies": {
     "enabledAdvancedServices": [
       {

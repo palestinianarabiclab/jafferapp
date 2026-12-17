@@ -107,7 +107,7 @@ export async function submitGuestBooking({
         const slot = slotDate.toLocaleString([], {
             dateStyle: "medium",
             timeStyle: "short",
-            timeZone: bookingSettings.timezone || getLocalTimezone() || "Africa/Cairo",
+            timeZone: bookingSettings.timezone || getLocalTimezone() || "UTC",
         });
         const refreshed = await refreshCalendarAvailability?.();
         if (refreshed === false) {
@@ -229,7 +229,7 @@ export async function submitGuestBooking({
             bookingId: bookingRef.id,
             slot: selectedSlot,
             durationMinutes: bookingSettings.slotMinutes || 50,
-            timeZone: bookingSettings.timezone || getLocalTimezone() || "Africa/Cairo",
+            timeZone: bookingSettings.timezone || getLocalTimezone() || "UTC",
             teacherEmail: (contactSettings?.email || "").trim(),
             name,
             email,
