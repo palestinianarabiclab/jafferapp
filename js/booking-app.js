@@ -3877,9 +3877,31 @@ function getTeacherSchedulingStudents() {
     ));
 }
 
+async function loadTeacherSchedulingStudents() {
+    try {
+        if (typeof refreshTeacherStudents === "function") {
+            await refreshTeacherStudents();
+        }
+    } catch (err) {
+        console.warn("Could not refresh teacher students list.", err);
+    }
+    let list = getTeacherSchedulingStudents();
+    if (!list.length && window.db) {
+        try {
+            const snap = await window.db.collection("users").where("role", "==", "student").get();
+            list = snap.docs
+                .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
+                .sort((a, b) => String(a.name || a.email || "").localeCompare(String(b.name || b.email || "")));
+        } catch (err) {
+            console.warn("Could not load students directly for scheduling.", err);
+        }
+    }
+    return list;
+}
+
 function openTeacherCalendarCreateModal(slot, { column = null, details = null } = {}) {
     document.getElementById("teacherCalendarCreateModal")?.remove();
-    const students = getTeacherSchedulingStudents();
+    let students = getTeacherSchedulingStudents();
     const timezone = state.bookingSettings?.timezone || getTeacherTimezone();
     const defaultDuration = Number(state.bookingSettings?.slotMinutes || 50);
     const dateKey = getDateKey(new Date(slot), timezone);
@@ -3949,6 +3971,33 @@ function openTeacherCalendarCreateModal(slot, { column = null, details = null } 
     const form = modal.querySelector("form");
     const typeSelect = form.querySelector("[name='entryType']");
     const studentField = form.querySelector("[data-create-student-field]");
+    const studentSelect = form.querySelector("[name='studentId']");
+    const renderStudentOptions = (list) => {
+        if (!studentSelect) return;
+        const currentValue = studentSelect.value;
+        studentSelect.innerHTML = [
+            `<option value="">${list.length ? "Choose a student" : "No students found"}</option>`,
+            ...list.map((student) => `<option value="${escapeHtml(student.id)}">${escapeHtml(student.name || student.email || "Student")} · ${escapeHtml(student.email || "")}</option>`),
+        ].join("");
+        if (currentValue) studentSelect.value = currentValue;
+    };
+    if (!students.length) {
+        if (studentSelect) {
+            studentSelect.innerHTML = `<option value="">Loading students...</option>`;
+            studentSelect.disabled = true;
+        }
+        loadTeacherSchedulingStudents().then((loaded) => {
+            students = loaded;
+            if (!document.body.contains(modal)) return;
+            renderStudentOptions(students);
+            if (studentSelect) studentSelect.disabled = false;
+        }).catch((err) => {
+            console.warn("Failed to load students for calendar modal.", err);
+            if (!document.body.contains(modal)) return;
+            renderStudentOptions([]);
+            if (studentSelect) studentSelect.disabled = false;
+        });
+    }
     const busyField = form.querySelector("[data-create-busy-field]");
     const durationField = form.querySelector("[data-create-duration-field]");
     const busyTimeFields = form.querySelector("[data-create-busy-time-fields]");
@@ -4039,7 +4088,9 @@ function openTeacherCalendarCreateModal(slot, { column = null, details = null } 
                     });
                     if (!result?.success) throw new Error(result?.message || "Could not add busy time.");
                 } else {
-                    const student = students.find((item) => item.id === form.elements.studentId.value);
+                    const selectedStudentId = form.elements.studentId.value;
+                    const student = students.find((item) => item.id === selectedStudentId)
+                        || getTeacherSchedulingStudents().find((item) => item.id === selectedStudentId);
                     if (!student) throw new Error("Choose a student first.");
                     await createTeacherLessonForStudent(student, selectedSlot, durationMinutes);
                 }
