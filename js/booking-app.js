@@ -37,6 +37,7 @@ import { buildTeacherStudentCardHtml } from "./modules/studentCardRenderer.js?v=
 import { cacheDomElements } from "./modules/domRegistry.js?v=20261225-split";
 import { createStudentActionsModule } from "./modules/student/studentActions.js?v=20261225-split";
 import { createStudentBookingsUiModule } from "./modules/student/studentBookingsUi.js?v=20261225-split";
+import { initVisitorAnalytics } from "./modules/visitorAnalytics.js?v=20261225-analytics";
 import {
     createInitialBookingSettings,
     ensureBookingSettingsShape,
@@ -2878,6 +2879,9 @@ function switchTeacherTab(tabId) {
     if (tabId === "tab-students" && Date.now() - state.teacherStudentsLastRefreshAt >= 30000) {
         refreshTeacherStudents().catch((error) => console.warn("Could not refresh students.", error));
     }
+    if (tabId === "tab-analytics") {
+        openTeacherAnalyticsTab().catch((error) => console.warn("Could not load analytics tab.", error));
+    }
     if (tabId === "tab-reviews" && !state.teacherLessonFeedbackLoaded) {
         ensureAllReviewsLoaded().catch((error) => console.warn("Could not load all reviews.", error));
         refreshTeacherLessonFeedback().catch((error) => {
@@ -4715,8 +4719,17 @@ let teacherUiInitialized = false;
 let teacherDashboardActionsPromise = null;
 let teacherStylesLoaded = false;
 let teacherCalendarMod = null;
+let teacherAnalyticsCtrl = null;
 let studentActionsMod = null;
 let studentBookingsUiMod = null;
+
+async function openTeacherAnalyticsTab() {
+    if (!teacherAnalyticsCtrl) {
+        const mod = await import("./modules/teacher/teacherAnalytics.js?v=20261225-analytics");
+        teacherAnalyticsCtrl = mod.createTeacherAnalyticsController();
+    }
+    return teacherAnalyticsCtrl.open();
+}
 
 function getSharedModuleContext() {
     return {
@@ -4897,6 +4910,8 @@ async function init() {
         setStatus(els.bookingMsg, "Firebase config is missing. Check js/config.js.", "error");
         return;
     }
+
+    initVisitorAnalytics({ isTeacherSession: () => state.teacherRole === "teacher" });
 
     startPublicProfileListener();
     loadPublicSettings({ force: true }).catch((error) => {
