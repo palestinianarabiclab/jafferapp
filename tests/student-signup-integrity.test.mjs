@@ -3,18 +3,19 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const app = fs.readFileSync(new URL("../js/booking-app.js", import.meta.url), "utf8");
+const studentActions = fs.readFileSync(new URL("../js/modules/student/studentActions.js", import.meta.url), "utf8");
 const css = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 
 test("failed new signup removes the orphaned Firebase Auth user", () => {
-    assert.match(app, /let newlyCreatedUser = null/);
-    assert.match(app, /await newlyCreatedUser\.delete\(\)\.catch/);
+    assert.match(studentActions, /let newlyCreatedUser = null/);
+    assert.match(studentActions, /await newlyCreatedUser\.delete\(\)\.catch/);
 });
 
 test("an incomplete Auth account can recover its missing student profile", () => {
-    assert.match(app, /auth\/email-already-in-use/);
-    assert.match(app, /signInWithEmailAndPassword\(email, password\)/);
-    assert.match(app, /if \(existingProfile\.exists\)/);
-    assert.match(app, /createdBy: "student-signup"/);
+    assert.match(studentActions, /auth\/email-already-in-use/);
+    assert.match(studentActions, /signInWithEmailAndPassword\(email, password\)/);
+    assert.match(studentActions, /if \(existingProfile\.exists\)/);
+    assert.match(studentActions, /createdBy: "student-signup"/);
 });
 
 test("mobile student signup uses a keyboard-safe bottom sheet", () => {
