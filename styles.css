@@ -5081,3 +5081,9 @@ main.site-shell {
         width: 100%;
     }
 }
+
+/* Phase 3 Performance: skip offscreen layout/paint for below-the-fold review list */
+.reviews-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+}
