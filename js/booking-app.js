@@ -4738,7 +4738,7 @@ function getSharedModuleContext() {
         commitTeacherBookingWithClaims,
         confirmStudentCancellation,
         createCalendarEventForBooking,
-        currentClassroomBooking,
+        getCurrentClassroomBooking: () => currentClassroomBooking,
         dedupeCalendarMirrors,
         els,
         ensureAllReviewsLoaded,
