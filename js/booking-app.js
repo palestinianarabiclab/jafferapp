@@ -870,10 +870,8 @@ function stopStudentProfileListener() {
     state.studentProfileUnsubscribe = null;
 }
 
-let signupNotificationAttemptedUid = "";
-
 function maybeNotifyPendingStudentSignup(uid, userData = {}) {
-    if (!uid || signupNotificationAttemptedUid === uid) return;
+    if (!uid || state.signupNotificationAttemptedUid === uid) return;
     if ((userData.role || "student") !== "student") return;
     if (Number(userData.teacherSignupNotificationSentAt || 0) > 0) return;
     const rawCreatedAt = userData.createdAt;
@@ -881,7 +879,7 @@ function maybeNotifyPendingStudentSignup(uid, userData = {}) {
         ? rawCreatedAt.toMillis()
         : Number(rawCreatedAt || 0);
     if (!createdAtMs || (Date.now() - createdAtMs) > 24 * 60 * 60 * 1000) return;
-    signupNotificationAttemptedUid = uid;
+    state.signupNotificationAttemptedUid = uid;
     window.notifyNewStudentSignupViaAppsScript?.({
         studentId: uid,
         name: String(userData.name || "").trim(),
@@ -2233,6 +2231,14 @@ let wbIsDrawing = false;
 let wbCurrentColor = "#0f172a";
 let wbCurrentTool = "pen"; // "pen", "highlighter", "eraser"
 let wbUnsubscribe = null;
+
+function setWhiteboardColor(color) {
+    wbCurrentColor = color;
+}
+
+function setWhiteboardTool(tool) {
+    wbCurrentTool = tool;
+}
 
 function initWhiteboard() {
     wbCanvas = document.getElementById("classroomWhiteboard");
@@ -4813,7 +4819,6 @@ function getSharedModuleContext() {
         showBookingCalendarLoading,
         showScreen,
         showTeacherCalendarSelectionPreview,
-        signupNotificationAttemptedUid,
         startStudentProfileListener,
         state,
         stopStudentProfileListener,
@@ -4827,8 +4832,8 @@ function getSharedModuleContext() {
         updateCourseAccessRequestUi,
         updateTeacherOverviewStats,
         validPrice,
-        wbCurrentColor,
-        wbCurrentTool,
+        setWhiteboardColor,
+        setWhiteboardTool,
         withAppLoading,
         withButtonLoading,
         zonedDateTimeToUtcMs,

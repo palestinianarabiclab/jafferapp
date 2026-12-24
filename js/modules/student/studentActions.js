@@ -58,7 +58,6 @@ export function createStudentActionsModule(ctx) {
         showAppToast,
         showBookingCalendarLoading,
         showScreen,
-        signupNotificationAttemptedUid,
         startStudentProfileListener,
         state,
         stopStudentProfileListener,
@@ -66,8 +65,8 @@ export function createStudentActionsModule(ctx) {
         syncStudentReviewUi,
         updateBookingSubmitState,
         updateCourseAccessRequestUi,
-        wbCurrentColor,
-        wbCurrentTool,
+        setWhiteboardColor,
+        setWhiteboardTool,
         withAppLoading,
         withButtonLoading,
     } = ctx;
@@ -298,7 +297,8 @@ export function createStudentActionsModule(ctx) {
                     }
                     // The account is already complete at this point. Email delivery
                     // is best-effort and must never roll back or block sign-up.
-                    signupNotificationAttemptedUid = cred.user.uid;
+                    newlyCreatedUser = null;
+                    state.signupNotificationAttemptedUid = cred.user.uid;
                     await Promise.race([
                         new Promise((resolve) => window.setTimeout(resolve, 4000)),
                         window.notifyNewStudentSignupViaAppsScript?.({ studentId: cred.user.uid, name, email, phone })
@@ -733,20 +733,20 @@ export function createStudentActionsModule(ctx) {
 
         // Whiteboard tool buttons
         document.getElementById("wbColorPicker")?.addEventListener("change", (e) => {
-            wbCurrentColor = e.target.value;
-            wbCurrentTool = "pen";
+            setWhiteboardColor(e.target.value);
+            setWhiteboardTool("pen");
         });
 
         document.getElementById("wbPenBtn")?.addEventListener("click", () => {
-            wbCurrentTool = "pen";
+            setWhiteboardTool("pen");
         });
 
         document.getElementById("wbHighlighterBtn")?.addEventListener("click", () => {
-            wbCurrentTool = "highlighter";
+            setWhiteboardTool("highlighter");
         });
 
         document.getElementById("wbEraserBtn")?.addEventListener("click", () => {
-            wbCurrentTool = "eraser";
+            setWhiteboardTool("eraser");
         });
 
         document.getElementById("wbClearBtn")?.addEventListener("click", () => {
