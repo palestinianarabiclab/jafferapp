@@ -2339,7 +2339,9 @@ function renderUpcomingLessonBanner(bookings) {
     updateBannerContent();
 
     // Update every 30 seconds to keep countdown accurate
-    upcomingBannerInterval = setInterval(updateBannerContent, 30000);
+    upcomingBannerInterval = setInterval(() => {
+        if (!document.hidden) updateBannerContent();
+    }, 30000);
 }
 
 async function loadStudentBookings({ includeHistory = state.studentHistoryLoaded, recentSnapshot = null } = {}) {
@@ -6114,7 +6116,9 @@ function renderTeacherUpcomingLessonBanner() {
     };
 
     updateBannerContent();
-    teacherUpcomingBannerInterval = setInterval(updateBannerContent, 30000);
+    teacherUpcomingBannerInterval = setInterval(() => {
+        if (!document.hidden) updateBannerContent();
+    }, 30000);
 }
 
 function updateTeacherOverviewStats() {

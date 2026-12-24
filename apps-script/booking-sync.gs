@@ -1320,6 +1320,76 @@ function reconcileExternalCalendarChange_(config, bookingId, booking, event) {
   return 'updated';
 }
 
+function fsTimestampMs_(doc, name) {
+  const field = fsField_(doc, name);
+  if (!field) return 0;
+  if (field.timestampValue) {
+    const parsed = Date.parse(field.timestampValue);
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  const num = Number(field.integerValue || field.doubleValue || 0);
+  if (num > 0) return num < 1e11 ? num * 1000 : num;
+  if (field.stringValue) {
+    const parsedStr = Date.parse(field.stringValue);
+    return isNaN(parsedStr) ? 0 : parsedStr;
+  }
+  return 0;
+}
+
+function processPendingStudentSignupNotifications_(config, force) {
+  const props = PropertiesService.getScriptProperties();
+  const now = Date.now();
+  const lastRun = Number(props.getProperty('SIGNUP_NOTIFY_SCAN_LAST_RUN_AT') || 0);
+  if (!force && now - lastRun < 10 * 60 * 1000) {
+    return { checked: 0, sent: 0, skipped: true };
+  }
+  props.setProperty('SIGNUP_NOTIFY_SCAN_LAST_RUN_AT', String(now));
+  const teacherEmail = normalizeEmail_(config.notificationEmail || config.firebaseTeacherEmail);
+  if (!isValidEmail_(teacherEmail)) return { checked: 0, sent: 0, skipped: true };
+  const result = firestoreIamRequest_(config, ':runQuery', {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: 'users' }],
+        where: { fieldFilter: { field: { fieldPath: 'role' }, op: 'EQUAL', value: { stringValue: 'student' } } },
+        limit: 200
+      }
+    }),
+  });
+  const docs = Array.isArray(result) ? result.map(function (row) { return row.document; }).filter(Boolean) : [];
+  const lookbackMs = 48 * 60 * 60 * 1000;
+  let sentCount = 0;
+  docs.forEach(function (doc) {
+    const studentId = bookingDocId_(doc);
+    if (!studentId) return;
+    if (fsNumber_(doc, 'teacherSignupNotificationSentAt') > 0) return;
+    const createdAtMs = fsTimestampMs_(doc, 'createdAt');
+    if (!createdAtMs || (now - createdAtMs) > lookbackMs) return;
+    const sent = sendNewStudentSignupEmail_(teacherEmail, {
+      name: fsString_(doc, 'name') || 'Student',
+      email: fsString_(doc, 'email'),
+      phone: fsString_(doc, 'phone'),
+      teacherName: config.teacherName,
+      dashboardUrl: config.siteUrl + (config.siteUrl.indexOf('?') === -1 ? '?teacher=1' : '&teacher=1')
+    });
+    if (sent) {
+      sentCount += 1;
+      try {
+        firestoreIamPatch_(config, 'users', studentId, {
+          teacherSignupNotificationSentAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+      } catch (patchErr) {}
+    }
+  });
+  return { checked: docs.length, sent: sentCount, skipped: false };
+}
+
+function sendPendingStudentSignupNotifications() {
+  return processPendingStudentSignupNotifications_(getConfig_(), true);
+}
+
 function runCalendarSyncWorker() {
   const config = getConfig_();
   const lock = LockService.getScriptLock();
@@ -1459,6 +1529,11 @@ function runCalendarSyncWorker() {
       }
     });
     summary.notifications = processPendingNotificationJobs_(config);
+    try {
+      summary.signupNotifications = processPendingStudentSignupNotifications_(config, false);
+    } catch (signupCatchupErr) {
+      summary.signupNotifications = { error: String(signupCatchupErr && signupCatchupErr.message || signupCatchupErr) };
+    }
     return summary;
   } finally {
     lock.releaseLock();
