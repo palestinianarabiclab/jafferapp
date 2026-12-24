@@ -28,7 +28,8 @@ test("active students combines registered and uniquely taught students", () => {
     const start = app.indexOf("function updateTeacherOverviewStats");
     const end = app.indexOf("function parseProfileCounter", start);
     const overview = app.slice(start, end);
-    assert.match(overview, /activeStudentsEl\.textContent = getActiveStudentCount\(\)\.toLocaleString\(\)/);
+    assert.match(overview, /activeStudentsEl\.textContent = displayedStudentCount/);
+    assert.match(overview, /manualStudentCount \|\| getActiveStudentCount\(\)\.toLocaleString\(\)/);
     assert.doesNotMatch(overview, /Math\.max\(registeredCount, baseStudents/);
     assert.match(app, /knownStudentKeys/);
     assert.match(app, /knownPlatformStudentKeys/);

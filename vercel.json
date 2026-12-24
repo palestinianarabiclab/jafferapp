@@ -1,6 +1,6 @@
 {
-    "buildCommand": "node scripts/generate-runtime-config.js",
-    "outputDirectory": ".",
+    "buildCommand": "node scripts/generate-runtime-config.js && node scripts/build-assets.mjs",
+    "outputDirectory": "public",
     "rewrites": [
         {
             "source": "/((?!assets/|js/|styles.css|favicon.ico|robots.txt|sitemap.xml|llms.txt|metadata.json).*)",
