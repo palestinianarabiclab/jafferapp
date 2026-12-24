@@ -9874,6 +9874,7 @@ async function handleAuthState(user) {
 
     state.teacherUser = user;
     state.teacherRole = "teacher";
+    ensureTeacherUiInitialized();
     if (upcomingBannerInterval) {
         clearInterval(upcomingBannerInterval);
         upcomingBannerInterval = null;
@@ -9989,13 +9990,20 @@ function buildTeacherScheduleUi() {
     renderTeacherDays();
 }
 
+let teacherUiInitialized = false;
+
+function ensureTeacherUiInitialized() {
+    if (teacherUiInitialized) return;
+    teacherUiInitialized = true;
+    initializeTeacherTimezoneSelectors();
+    buildTeacherScheduleUi();
+}
+
 async function init() {
     cacheDom();
     syncResponsiveWelcomeLayout();
     window.addEventListener("resize", syncResponsiveWelcomeLayout);
     initializeStudentTimezoneSelector();
-    initializeTeacherTimezoneSelectors();
-    buildTeacherScheduleUi();
     renderProfileUi();
     renderReviewsUi();
     updateStudentOfferUi();
