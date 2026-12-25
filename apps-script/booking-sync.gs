@@ -1427,6 +1427,9 @@ function runCalendarSyncWorker() {
           ensureBookingClaimsIam_(config, bookingId, booking);
         }
         if (status === 'canceled' || syncState === 'pending-delete' || fsBool_(booking, 'calendarDeletePending')) {
+          if (status === 'canceled' && !fsBool_(booking, 'calendarSynced') && !fsBool_(booking, 'calendarDeletePending') && syncState !== 'pending-delete') {
+            return;
+          }
           if (nextRetryAt && nextRetryAt > Date.now()) return;
           const event = findBookingEvent_(cal, fsString_(booking, 'googleCalendarEventId'), bookingId, fsNumber_(booking, 'slot'));
           if (event) event.deleteEvent();
