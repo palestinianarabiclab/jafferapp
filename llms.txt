@@ -15,3 +15,8 @@ Jaffer is a certified native Palestinian Arabic and Levantine dialect tutor offe
 - Private 1-on-1 online lessons (Google Meet)
 - Flexible scheduling with automatic timezone conversion
 - Verified student reviews submitted by registered students
+
+## Free Palestinian Arabic Guides
+- 20 Essential Palestinian Arabic Phrases: https://jafferbooking.vercel.app/palestinian-arabic-phrases.html
+- Palestinian Arabic vs. Levantine Arabic & MSA: https://jafferbooking.vercel.app/palestinian-vs-levantine-arabic.html
+- Complete Beginner Roadmap: https://jafferbooking.vercel.app/learn-palestinian-arabic-beginners.html
